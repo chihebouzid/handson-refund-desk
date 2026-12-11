@@ -25,6 +25,7 @@ export function firstMessages(message: string, opts: { customerEmail?: string } 
     messages.push({ role: "user", content: message })
   } else {
     messages.push({ role: "system", content: SYSTEM_PROMPT })
+    messages.push({ role: "user", content: message })
   }
   return messages
 }
