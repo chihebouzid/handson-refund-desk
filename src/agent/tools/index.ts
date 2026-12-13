@@ -39,7 +39,34 @@ export type ToolResult =
   | { ok: false; error: { code: ToolErrorCode; message: string } }
 
 export const tools: ToolDefinition[] = [
-  {
+  
+{
+  "type": "function",
+  "function": {
+    "name": "find_customer",
+    "description": "Search for customer by its email",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "customer email" }
+      },
+      "required": ["email"]
+    }
+  }
+},{
+  "type": "function",
+  "function": {
+    "name": "list_orders",
+    "description": "Lists the orders availble in the shop by customer Id",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+      },
+      "required": ["customerId"]
+    }
+  }
+},{
   "type": "function",
   "function": {
     "name": "get_order",
@@ -55,8 +82,34 @@ export const tools: ToolDefinition[] = [
 },{
   "type": "function",
   "function": {
-    "name": "get_order",
-    "description": "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+    "name": "get_shipment",
+    "description": "Look up one HomeShop shipment by order id. Returns the shipement",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+      },
+      "required": ["orderId"]
+    }
+  }
+},{
+  "type": "function",
+  "function": {
+    "name": "get_payment",
+    "description": "Look up one HomeShop payment by order id. Returns the payment",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+      },
+      "required": ["orderId"]
+    }
+  }
+},{
+  "type": "function",
+  "function": {
+    "name": "get_refunds",
+    "description": "Look up one HomeShop refund by order id. Returns the refund",
     "parameters": {
       "type": "object",
       "properties": {
