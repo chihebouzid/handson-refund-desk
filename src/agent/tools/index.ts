@@ -38,7 +38,35 @@ export type ToolResult =
   | { ok: true; data: unknown }
   | { ok: false; error: { code: ToolErrorCode; message: string } }
 
-export const tools: ToolDefinition[] = []
+export const tools: ToolDefinition[] = [
+  {
+  "type": "function",
+  "function": {
+    "name": "get_order",
+    "description": "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+      },
+      "required": ["orderId"]
+    }
+  }
+},{
+  "type": "function",
+  "function": {
+    "name": "get_order",
+    "description": "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+      },
+      "required": ["orderId"]
+    }
+  }
+}
+]
 
 export async function runTool(name: string, rawArgs: string, shop: Shop): Promise<ToolResult> {
   void name
