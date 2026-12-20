@@ -96,7 +96,7 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_payment",
-    "description": "Look up one HomeShop payment by order id. Returns the payment",
+    "description": "Look up one HomeShop payment by order id. Returns that one payment",
     "parameters": {
       "type": "object",
       "properties": {
