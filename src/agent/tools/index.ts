@@ -121,9 +121,82 @@ export const tools: ToolDefinition[] = [
 }
 ]
 
+// Every argument the tools take. parseArgs guarantees the ones a tool requires.
+type ToolArgs = { email: string; customerId: string; orderId: string }
+
+// The parts of a tool's parameter schema that runTool checks against.
+type ArgsSchema = {
+  properties: Record<string, { type: string }>
+  required: string[]
+}
+
+// Format rules the schema's `type` can't express, keyed by argument name.
+const formats: Record<string, { pattern: RegExp; hint: string }> = {
+  email: { pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, hint: "an email address" },
+  orderId: { pattern: /^FH-\d{6}$/, hint: 'an order id like "FH-100231"' },
+}
+
+function fail(code: ToolErrorCode, message: string): ToolResult {
+  return { ok: false, error: { code, message } }
+}
+
+// Returns the parsed arguments, or a string saying what is wrong with them.
+function parseArgs(rawArgs: string, schema: ArgsSchema): ToolArgs | string {
+  let args: unknown
+  try {
+    args = JSON.parse(rawArgs)
+  } catch {
+    return "Arguments are not valid JSON."
+  }
+  if (typeof args !== "object" || args === null || Array.isArray(args)) {
+    return "Arguments must be a JSON object."
+  }
+
+  const given = args as Record<string, unknown>
+  for (const [key, { type }] of Object.entries(schema.properties)) {
+    const value = given[key]
+    if (value === undefined) {
+      if (schema.required.includes(key)) return `Missing required argument "${key}".`
+      continue
+    }
+    if (typeof value !== type) return `"${key}" must be a ${type}.`
+
+    const format = formats[key]
+    if (format && !format.pattern.test(String(value))) return `"${key}" must be ${format.hint}.`
+  }
+  return given as ToolArgs
+}
+
+function callShop(name: string, args: ToolArgs, shop: Shop): unknown {
+  switch (name) {
+    case "find_customer":
+      return shop.findCustomer(args.email)
+    case "list_orders":
+      return shop.listOrders(args.customerId)
+    case "get_order":
+      return shop.getOrder(args.orderId)
+    case "get_shipment":
+      return shop.getShipment(args.orderId)
+    case "get_payment":
+      return shop.getPayment(args.orderId)
+    case "get_refunds":
+      return shop.getRefunds(args.orderId)
+    default:
+      throw new Error(`Tool "${name}" is defined but not connected to the shop.`)
+  }
+}
+
 export async function runTool(name: string, rawArgs: string, shop: Shop): Promise<ToolResult> {
-  void name
-  void rawArgs
-  void shop
-  throw new Error("Not built yet: RD-101")
+  const tool = tools.find((t) => t.function.name === name)
+  if (!tool) return fail("unknown_tool", `There is no tool named "${name}".`)
+
+  const args = parseArgs(rawArgs, tool.function.parameters as ArgsSchema)
+  if (typeof args === "string") return fail("invalid_arguments", args)
+
+  try {
+    // `await` here, not just `return`, so a rejected promise lands in the catch.
+    return { ok: true, data: await callShop(name, args, shop) }
+  } catch (error) {
+    return fail("tool_failed", error instanceof Error ? error.message : "The shop call failed.")
+  }
 }
