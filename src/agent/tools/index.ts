@@ -170,17 +170,17 @@ function parseArgs(rawArgs: string, schema: ArgsSchema): ToolArgs | string {
 function callShop(name: string, args: ToolArgs, shop: Shop): unknown {
   switch (name) {
     case "find_customer":
-      return shop.findCustomer(args.email)
+      return shop.findCustomer({ email: args.email })
     case "list_orders":
-      return shop.listOrders(args.customerId)
+      return shop.listOrders({ customerId: args.customerId })
     case "get_order":
-      return shop.getOrder(args.orderId)
+      return shop.getOrder({ orderId: args.orderId })
     case "get_shipment":
-      return shop.getShipment(args.orderId)
+      return shop.getShipment({ orderId: args.orderId })
     case "get_payment":
-      return shop.getPayment(args.orderId)
+      return shop.getPayment({ orderId: args.orderId })
     case "get_refunds":
-      return shop.getRefunds(args.orderId)
+      return shop.getRefunds({ orderId: args.orderId })
     default:
       throw new Error(`Tool "${name}" is defined but not connected to the shop.`)
   }
