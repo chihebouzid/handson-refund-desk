@@ -80,7 +80,7 @@ export const tools: ToolDefinition[] = [
     function: {
       name: "get_order",
       description:
-        "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+        "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery. Use this first once you have an order id: to confirm which order the customer means, answer what they bought, what it cost and its status, or check how long ago it was delivered, for example for a return.",
       parameters: {
         type: "object",
         properties: {
