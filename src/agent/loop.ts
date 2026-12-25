@@ -76,8 +76,14 @@ export async function runAgent(message: string, opts: RunOptions = {}): Promise<
     const response = await chat({ messages, tools })
     if (response.toolCalls.length === 0) return response
 
-    for (let i = 0; i <= response.toolCalls.length; i++) {
+    messages.push({
+      role: "assistant",
+      content: response.text
+    })
+
+    for (let i = 0; i < response.toolCalls.length; i++) {
       const result = await runTool(response.toolCalls[i].name, response.toolCalls[i].arguments, opts.shop)
+
       messages.push({
         role:"tool",
         tool_call_id: response.toolCalls[i].id,
