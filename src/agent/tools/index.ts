@@ -44,7 +44,7 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "find_customer",
-    "description": "Search for customer by its email",
+    "description": "Call this tool when you need to search for customer by its email",
     "parameters": {
       "type": "object",
       "properties": {
@@ -57,11 +57,11 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "list_orders",
-    "description": "Lists the orders availble in the shop by customer Id",
+    "description": "Call this tool when you need to List the orders availble in the shop by customer Id",
     "parameters": {
       "type": "object",
       "properties": {
-        "customerId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+        "customerId": { "type": "string", "description": "customer ids look like \"C-0134\"" }
       },
       "required": ["customerId"]
     }
@@ -70,7 +70,7 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_order",
-    "description": "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+    "description": "Call this tool when you need to Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -83,7 +83,7 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_shipment",
-    "description": "Look up one HomeShop shipment by order id. Returns the shipement",
+    "description": "Call this tool when you need to Look up one HomeShop shipment by order id. Returns the shipement",
     "parameters": {
       "type": "object",
       "properties": {
@@ -96,7 +96,7 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_payment",
-    "description": "Look up one HomeShop payment by order id. Returns that one payment",
+    "description": "Call this tool when you need to Look up one HomeShop payment by order id. Returns that one payment",
     "parameters": {
       "type": "object",
       "properties": {
@@ -109,7 +109,7 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_refunds",
-    "description": "Look up one HomeShop refund by order id. Returns the refund",
+    "description": "Call this tool when you need to Look up one HomeShop refund by order id. Returns the refund",
     "parameters": {
       "type": "object",
       "properties": {
@@ -134,6 +134,7 @@ type ArgsSchema = {
 const formats: Record<string, { pattern: RegExp; hint: string }> = {
   email: { pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, hint: "an email address" },
   orderId: { pattern: /^FH-\d{6}$/, hint: 'an order id like "FH-100231"' },
+  customerId: { pattern: /^C-\d{4}$/, hint: 'a customer id like "C-0134"' },
 }
 
 function fail(code: ToolErrorCode, message: string): ToolResult {
