@@ -1,5 +1,6 @@
 import type { ChatFn } from "../server/llm"
 import type { Shop } from "../server/shop/api"
+import { firstMessages } from "./prompt"
 
 // RD-102: the agent loop. Verify runs hidden tests against this contract,
 // with the scripted fake model (src/server/testing/fake-chat.ts) and a small
@@ -67,7 +68,5 @@ export type RunOptions = {
 }
 
 export async function runAgent(message: string, opts: RunOptions = {}): Promise<RunResult> {
-  void message
-  void opts
-  throw new Error("Not built yet: RD-102")
+  const messages = firstMessages(message, opts)
 }
