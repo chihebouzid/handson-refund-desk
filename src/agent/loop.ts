@@ -71,10 +71,10 @@ export type RunOptions = {
 
 export async function runAgent(message: string, opts: RunOptions = {}): Promise<RunResult> {
   const messages = firstMessages(message, opts)
-
+  const steps: Step[] = []
   while (true) {
     const response = await chat({ messages, tools })
-    if (response.toolCalls.length === 0) return response
+    if (response.toolCalls.length === 0) return { stopReason: "answer", text: response.text ?? "", steps }
 
     messages.push({
       role: "assistant",
@@ -92,4 +92,10 @@ export async function runAgent(message: string, opts: RunOptions = {}): Promise<
     }
 
   }
+  return {
+    stopReason: "max_steps",
+    text: `Stopped after reaching the limit of steps.`,
+    steps,
+  }
+
 }
