@@ -32,7 +32,7 @@ import type { Shop } from "../../server/shop/api"
 //   RD-204: a timeout or server error is retried (see
 //   reliability/retry.ts) before it becomes "tool_failed".
 
-export type ToolErrorCode = "unknown_tool" | "invalid_arguments" | "tool_failed" | "disconnected_tool"
+export type ToolErrorCode = "unknown_tool" | "invalid_arguments" | "tool_failed"
 
 export type ToolResult =
   | { ok: true; data: unknown }
@@ -183,7 +183,7 @@ function callShop(name: string, args: ToolArgs, shop: Shop): unknown {
     case "get_refunds":
       return shop.getRefunds({ orderId: args.orderId })
     default:
-      fail("disconnected_tool", `Tool "${name}" is defined but not connected to the shop.`)
+      return fail("unknown_tool", `There is no tool named "${name}".`)
   }
 }
 
