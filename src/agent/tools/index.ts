@@ -128,6 +128,7 @@ type ToolArgs = { email: string; customerId: string; orderId: string }
 type ArgsSchema = {
   properties: Record<string, { type: string }>
   required: string[]
+  additionalProperties?: boolean
 }
 
 // Format rules the schema's `type` can't express, keyed by argument name.
@@ -154,6 +155,16 @@ function parseArgs(rawArgs: string, schema: ArgsSchema): ToolArgs | string {
   }
 
   const given = args as Record<string, unknown>
+
+  // Reject keys the tool doesn't declare, when its schema says so.
+  if (schema.additionalProperties === false) {
+    const extra = Object.keys(given).find((key) => !Object.hasOwn(schema.properties, key))
+    if (extra !== undefined) {
+      const allowed = Object.keys(schema.properties).join(", ")
+      return `Unexpected argument "${extra}". This tool takes: ${allowed}.`
+    }
+  }
+
   for (const [key, { type }] of Object.entries(schema.properties)) {
     const value = given[key]
     if (value === undefined) {
