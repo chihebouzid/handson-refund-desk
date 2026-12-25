@@ -79,8 +79,8 @@ export const tools: ToolDefinition[] = [
     type: "function",
     function: {
       name: "get_order",
-      description:
-        "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+            description:
+        "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery. Use this first once you have an order id: to confirm which order the customer means, answer what they bought, what it cost and its status, or check how long ago it was delivered, for example for a return.",
       parameters: {
         type: "object",
         properties: {
@@ -160,7 +160,7 @@ const formats: Record<string, { pattern: RegExp; hint: string }> = {
 // How each tool calls the shop. Only the declared arguments are passed on.
 type Handler = (args: ToolArgs, shop: Shop) => Promise<unknown>
 
-export const handlers: Record<string, Handler> = {
+const handlers: Record<string, Handler> = {
   find_customer: (args, shop) => shop.findCustomer({ email: args.email }),
   list_orders: (args, shop) => shop.listOrders({ customerId: args.customerId }),
   get_order: (args, shop) => shop.getOrder({ orderId: args.orderId }),
