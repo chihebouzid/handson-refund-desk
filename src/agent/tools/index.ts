@@ -57,7 +57,7 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "list_orders",
-    "description": "Call this tool when you need to List the orders availble in the shop by customer Id",
+    "description": "Call this tool when you need to list the orders available in the shop by customer Id",
     "parameters": {
       "type": "object",
       "properties": {
@@ -70,11 +70,11 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_order",
-    "description": "Call this tool when you need to Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+    "description": "Call this tool when you need to look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
     "parameters": {
       "type": "object",
       "properties": {
-        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231 \" (FH-, then 6 digits)" }
       },
       "required": ["orderId"]
     }
@@ -83,11 +83,11 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_shipment",
-    "description": "Call this tool when you need to Look up one HomeShop shipment by order id. Returns the shipement",
+    "description": "Call this tool when you need to look up one HomeShop shipment by order id. Returns the shipement",
     "parameters": {
       "type": "object",
       "properties": {
-        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231 \" (FH-, then 6 digits)" }
       },
       "required": ["orderId"]
     }
@@ -96,11 +96,11 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_payment",
-    "description": "Call this tool when you need to Look up one HomeShop payment by order id. Returns that one payment",
+    "description": "Call this tool when you need to look up one HomeShop payment by order id. Returns that one payment",
     "parameters": {
       "type": "object",
       "properties": {
-        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231 \" (FH-, then 6 digits)" }
       },
       "required": ["orderId"]
     }
@@ -109,11 +109,11 @@ export const tools: ToolDefinition[] = [
   "type": "function",
   "function": {
     "name": "get_refunds",
-    "description": "Call this tool when you need to Look up one HomeShop refund by order id. Returns the refund",
+    "description": "Call this tool when you need to look up one HomeShop refund by order id. Returns the refund",
     "parameters": {
       "type": "object",
       "properties": {
-        "orderId": { "type": "string", "description": "The 4-digit order id, e.g. \"1042\"" }
+        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231 \" (FH-, then 6 digits)" }
       },
       "required": ["orderId"]
     }
