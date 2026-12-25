@@ -1,4 +1,5 @@
-import type { ChatFn, chat } from "../server/llm"
+import type { ChatFn } from "../server/llm"
+import { chat } from "../server/llm"
 import type { Shop } from "../server/shop/api"
 import { firstMessages } from "./prompt"
 import { tools } from "./tools/index"
@@ -72,6 +73,8 @@ export async function runAgent(message: string, opts: RunOptions = {}): Promise<
   const messages = firstMessages(message, opts)
 
   while (true) {
-    const reply = chat(messages, tools)
+    const request = {messages, tools}
+    const response = chat(request)
+
   }
 }
