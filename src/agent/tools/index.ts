@@ -13,7 +13,7 @@ import type { Shop } from "../../server/shop/api"
 //   get_refunds   { orderId }
 //   Each has a description, typed parameters, and every argument above in
 //   `required`. Order ids look like "FH-100231" (FH-, then 6 digits);
-//   customer ids look like "C-0134".
+//   customer ids look like "C-0134" (C-, then 4 digits).
 //
 // runTool(name, rawArgs, shop): Promise<ToolResult>
 //   - rawArgs is the JSON string the model sent.
@@ -22,9 +22,11 @@ import type { Shop } from "../../server/shop/api"
 //   - Never throws. Every failure comes back as { ok: false, error }:
 //       "unknown_tool"       no tool with that name
 //       "invalid_arguments"  not a JSON object, a required argument missing
-//                            or of the wrong type, an email that isn't an
-//                            email address, or an order id that isn't
-//                            FH- followed by 6 digits
+//                            or of the wrong type, an argument the tool
+//                            doesn't take, an email that isn't an email
+//                            address, an order id that isn't FH- followed
+//                            by 6 digits, or a customer id that isn't C-
+//                            followed by 4 digits
 //       "tool_failed"        the shop threw (its message says why), such as
 //                            a well-formed order id it doesn't know
 //                            (FH-999999): that is the shop's to refuse
@@ -38,87 +40,105 @@ export type ToolResult =
   | { ok: true; data: unknown }
   | { ok: false; error: { code: ToolErrorCode; message: string } }
 
+const ORDER_ID = 'The order id: "FH-" followed by 6 digits, e.g. "FH-100231".'
+
 export const tools: ToolDefinition[] = [
-  
-{
-  "type": "function",
-  "function": {
-    "name": "find_customer",
-    "description": "Call this tool when you need to search for customer by its email",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "email": { "type": "string", "description": "customer email" }
+  {
+    type: "function",
+    function: {
+      name: "find_customer",
+      description:
+        "Find a HomeShop customer by their email address. Returns the customer, including the customer id that list_orders needs. Use this first when you only know the customer's email.",
+      parameters: {
+        type: "object",
+        properties: {
+          email: { type: "string", description: 'The customer\'s email address, e.g. "jane@example.com".' },
+        },
+        required: ["email"],
+        additionalProperties: false,
       },
-      "required": ["email"]
-    }
-  }
-},{
-  "type": "function",
-  "function": {
-    "name": "list_orders",
-    "description": "Call this tool when you need to list the orders available in the shop by customer Id",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "customerId": { "type": "string", "description": "customer ids look like \"C-0134\"" }
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_orders",
+      description:
+        "List all orders placed by one HomeShop customer. Use this to find the right order id when the customer hasn't given one. Needs the customer id from find_customer.",
+      parameters: {
+        type: "object",
+        properties: {
+          customerId: { type: "string", description: 'The customer id: "C-" followed by 4 digits, e.g. "C-0134".' },
+        },
+        required: ["customerId"],
+        additionalProperties: false,
       },
-      "required": ["customerId"]
-    }
-  }
-},{
-  "type": "function",
-  "function": {
-    "name": "get_order",
-    "description": "Call this tool when you need to look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231\" (FH-, then 6 digits)" }
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_order",
+      description:
+        "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
+      parameters: {
+        type: "object",
+        properties: {
+          orderId: { type: "string", description: ORDER_ID },
+        },
+        required: ["orderId"],
+        additionalProperties: false,
       },
-      "required": ["orderId"]
-    }
-  }
-},{
-  "type": "function",
-  "function": {
-    "name": "get_shipment",
-    "description": "Call this tool when you need to look up one HomeShop shipment by order id. Returns the shipment",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231\" (FH-, then 6 digits)" }
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_shipment",
+      description:
+        "Look up the shipment for one HomeShop order. Use this for questions about delivery, tracking or where a parcel is.",
+      parameters: {
+        type: "object",
+        properties: {
+          orderId: { type: "string", description: ORDER_ID },
+        },
+        required: ["orderId"],
+        additionalProperties: false,
       },
-      "required": ["orderId"]
-    }
-  }
-},{
-  "type": "function",
-  "function": {
-    "name": "get_payment",
-    "description": "Call this tool when you need to look up one HomeShop payment by order id. Returns that one payment",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231\" (FH-, then 6 digits)" }
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_payment",
+      description:
+        "Look up the payment for one HomeShop order. Use this for questions about how much was charged and how it was paid.",
+      parameters: {
+        type: "object",
+        properties: {
+          orderId: { type: "string", description: ORDER_ID },
+        },
+        required: ["orderId"],
+        additionalProperties: false,
       },
-      "required": ["orderId"]
-    }
-  }
-},{
-  "type": "function",
-  "function": {
-    "name": "get_refunds",
-    "description": "Call this tool when you need to look up one HomeShop refund by order id. Returns the refund",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "orderId": { "type": "string", "description": "Order ids look like  \"FH-100231\" (FH-, then 6 digits)" }
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "get_refunds",
+      description:
+        "Look up the refunds for one HomeShop order. Use this to check whether money has already been returned before promising a refund.",
+      parameters: {
+        type: "object",
+        properties: {
+          orderId: { type: "string", description: ORDER_ID },
+        },
+        required: ["orderId"],
+        additionalProperties: false,
       },
-      "required": ["orderId"]
-    }
-  }
-}
+    },
+  },
 ]
 
 // Every argument the tools take. parseArgs guarantees the ones a tool requires.
@@ -135,6 +155,18 @@ const formats: Record<string, { pattern: RegExp; hint: string }> = {
   email: { pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, hint: "an email address" },
   orderId: { pattern: /^FH-\d{6}$/, hint: 'an order id like "FH-100231"' },
   customerId: { pattern: /^C-\d{4}$/, hint: 'a customer id like "C-0134"' },
+}
+
+// How each tool calls the shop. Only the declared arguments are passed on.
+type Handler = (args: ToolArgs, shop: Shop) => Promise<unknown>
+
+export const handlers: Record<string, Handler> = {
+  find_customer: (args, shop) => shop.findCustomer({ email: args.email }),
+  list_orders: (args, shop) => shop.listOrders({ customerId: args.customerId }),
+  get_order: (args, shop) => shop.getOrder({ orderId: args.orderId }),
+  get_shipment: (args, shop) => shop.getShipment({ orderId: args.orderId }),
+  get_payment: (args, shop) => shop.getPayment({ orderId: args.orderId }),
+  get_refunds: (args, shop) => shop.getRefunds({ orderId: args.orderId }),
 }
 
 function fail(code: ToolErrorCode, message: string): ToolResult {
@@ -176,36 +208,27 @@ function parseArgs(rawArgs: string, schema: ArgsSchema): ToolArgs | string {
   return given as ToolArgs
 }
 
-function callShop(name: string, args: ToolArgs, shop: Shop): unknown {
-  switch (name) {
-    case "find_customer":
-      return shop.findCustomer({ email: args.email })
-    case "list_orders":
-      return shop.listOrders({ customerId: args.customerId })
-    case "get_order":
-      return shop.getOrder({ orderId: args.orderId })
-    case "get_shipment":
-      return shop.getShipment({ orderId: args.orderId })
-    case "get_payment":
-      return shop.getPayment({ orderId: args.orderId })
-    case "get_refunds":
-      return shop.getRefunds({ orderId: args.orderId })
-    default:
-      return fail("unknown_tool", `There is no tool named "${name}".`)
-  }
+// The shop's reason for failing, whatever it threw.
+function shopMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message
+  if (typeof error === "string" && error) return error
+  return "The shop call failed."
 }
 
 export async function runTool(name: string, rawArgs: string, shop: Shop): Promise<ToolResult> {
   const tool = tools.find((t) => t.function.name === name)
   if (!tool) return fail("unknown_tool", `There is no tool named "${name}".`)
 
+  const handler = handlers[name]
+  if (!handler) return fail("tool_failed", `Tool "${name}" has no shop handler. This is a bug in runTool, not the shop.`)
+
   const args = parseArgs(rawArgs, tool.function.parameters as ArgsSchema)
   if (typeof args === "string") return fail("invalid_arguments", args)
 
   try {
     // `await` here, not just `return`, so a rejected promise lands in the catch.
-    return { ok: true, data: await callShop(name, args, shop) }
+    return { ok: true, data: await handler(args, shop) }
   } catch (error) {
-    return fail("tool_failed", error instanceof Error ? error.message : "The shop call failed.")
+    return fail("tool_failed", shopMessage(error))
   }
 }
