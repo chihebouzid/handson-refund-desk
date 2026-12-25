@@ -2,7 +2,7 @@ import type { ChatFn } from "../server/llm"
 import { chat } from "../server/llm"
 import type { Shop } from "../server/shop/api"
 import { firstMessages } from "./prompt"
-import { tools } from "./tools/index"
+import { tools, runTool } from "./tools/index"
 
 // RD-102: the agent loop. Verify runs hidden tests against this contract,
 // with the scripted fake model (src/server/testing/fake-chat.ts) and a small
@@ -73,8 +73,8 @@ export async function runAgent(message: string, opts: RunOptions = {}): Promise<
   const messages = firstMessages(message, opts)
 
   while (true) {
-    const request = {messages, tools}
-    const response = chat(request)
+    const response = await chat({ messages, tools })
+    
 
   }
 }
