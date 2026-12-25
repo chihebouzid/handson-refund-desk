@@ -79,8 +79,8 @@ export const tools: ToolDefinition[] = [
     type: "function",
     function: {
       name: "get_order",
-            description:
-        "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery. Use this first once you have an order id: to confirm which order the customer means, answer what they bought, what it cost and its status, or check how long ago it was delivered, for example for a return.",
+      description:
+        "Look up one HomeShop order by its id. Returns the item, total, status and days since delivery.",
       parameters: {
         type: "object",
         properties: {
@@ -141,8 +141,16 @@ export const tools: ToolDefinition[] = [
   },
 ]
 
-// Every argument the tools take. parseArgs guarantees the ones a tool requires.
-type ToolArgs = { email: string; customerId: string; orderId: string }
+// The arguments each tool takes, after parseArgs has checked them.
+type ArgsByTool = {
+  find_customer: { email: string }
+  list_orders: { customerId: string }
+  get_order: { orderId: string }
+  get_shipment: { orderId: string }
+  get_payment: { orderId: string }
+  get_refunds: { orderId: string }
+}
+type ToolName = keyof ArgsByTool
 
 // The parts of a tool's parameter schema that runTool checks against.
 type ArgsSchema = {
@@ -157,10 +165,9 @@ const formats: Record<string, { pattern: RegExp; hint: string }> = {
   customerId: { pattern: /^C-\d{4}$/, hint: 'a customer id like "C-0134"' },
 }
 
-// How each tool calls the shop. Only the declared arguments are passed on.
-type Handler = (args: ToolArgs, shop: Shop) => Promise<unknown>
-
-const handlers: Record<string, Handler> = {
+// How each tool calls the shop. Each handler sees only its own tool's
+// arguments, and a tool in ArgsByTool without a handler is a type error.
+const handlers: { [N in ToolName]: (args: ArgsByTool[N], shop: Shop) => Promise<unknown> } = {
   find_customer: (args, shop) => shop.findCustomer({ email: args.email }),
   list_orders: (args, shop) => shop.listOrders({ customerId: args.customerId }),
   get_order: (args, shop) => shop.getOrder({ orderId: args.orderId }),
@@ -169,12 +176,21 @@ const handlers: Record<string, Handler> = {
   get_refunds: (args, shop) => shop.getRefunds({ orderId: args.orderId }),
 }
 
+function hasHandler(name: string): name is ToolName {
+  return Object.hasOwn(handlers, name)
+}
+
+// Generic, so TypeScript can match each tool's name to its own arguments.
+function callHandler<N extends ToolName>(name: N, args: ArgsByTool[N], shop: Shop): Promise<unknown> {
+  return handlers[name](args, shop)
+}
+
 function fail(code: ToolErrorCode, message: string): ToolResult {
   return { ok: false, error: { code, message } }
 }
 
 // Returns the parsed arguments, or a string saying what is wrong with them.
-function parseArgs(rawArgs: string, schema: ArgsSchema): ToolArgs | string {
+function parseArgs(rawArgs: string, schema: ArgsSchema): Record<string, unknown> | string {
   let args: unknown
   try {
     args = JSON.parse(rawArgs)
@@ -205,7 +221,7 @@ function parseArgs(rawArgs: string, schema: ArgsSchema): ToolArgs | string {
     const format = formats[key]
     if (format && !format.pattern.test(String(value))) return `"${key}" must be ${format.hint}.`
   }
-  return given as ToolArgs
+  return given
 }
 
 // The shop's reason for failing, whatever it threw.
@@ -219,15 +235,16 @@ export async function runTool(name: string, rawArgs: string, shop: Shop): Promis
   const tool = tools.find((t) => t.function.name === name)
   if (!tool) return fail("unknown_tool", `There is no tool named "${name}".`)
 
-  const handler = handlers[name]
-  if (!handler) return fail("tool_failed", `Tool "${name}" has no shop handler. This is a bug in runTool, not the shop.`)
+  if (!hasHandler(name)) return fail("tool_failed", `Tool "${name}" has no shop handler. This is a bug in runTool, not the shop.`)
 
   const args = parseArgs(rawArgs, tool.function.parameters as ArgsSchema)
   if (typeof args === "string") return fail("invalid_arguments", args)
 
   try {
     // `await` here, not just `return`, so a rejected promise lands in the catch.
-    return { ok: true, data: await handler(args, shop) }
+    // parseArgs has checked args against this tool's schema, so this is the
+    // one place the checked shape is trusted.
+    return { ok: true, data: await callHandler(name, args as ArgsByTool[typeof name], shop) }
   } catch (error) {
     return fail("tool_failed", shopMessage(error))
   }
